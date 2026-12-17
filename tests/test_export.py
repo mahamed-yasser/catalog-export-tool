@@ -59,3 +59,14 @@ bad = os.path.join(d, "bad.json"); json.dump({"itme": "x"}, open(bad, "w"))
 t("config: unknown key rejected", lambda: exits(["--url", B + "/s1.html", "--config", bad], "unknown config keys"))
 t("default selectors still work after change", lambda: len(rows) == 4)
 print({"passed": sum(ok), "total": len(ok)})
+# The checks above run at import time (script style). Gate on their result
+# both ways: exit code when run directly, and a TestCase for
+# `python -m unittest discover -s tests -v` (CI), which imports this file.
+if __name__ == "__main__":
+    sys.exit(0 if sum(ok) == len(ok) else 1)
+
+import unittest
+class ExportChecks(unittest.TestCase):
+    def test_all_checks_passed(self):
+        self.assertEqual(sum(ok), len(ok),
+                         f"{len(ok) - sum(ok)} of {len(ok)} checks failed; see PASS/FAIL lines above")
